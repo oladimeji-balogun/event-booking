@@ -4,11 +4,15 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/oladimeji-balogun/event-booking/db"
 	"github.com/oladimeji-balogun/event-booking/models"
 )
 
 func main() {
+
 	// fmt.Print("hello, world!")
+
+	db.InitDB()
 	server := gin.Default()
 	server.GET("/greet", Greet)
 	server.GET("/events", getEvents)
