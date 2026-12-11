@@ -85,3 +85,26 @@ func GetEventById(id int64) (*Event, error) {
 
 	return &event, nil
 }
+
+// a reciever funcion to update an event on the database
+func (event *Event) Update() error {
+	query := `
+		UPDATE events 
+		SET name = ?, description = ?, location = ?, datetime = ?
+		WHERE id = ?
+	`
+
+	// prepare the stmt
+	stmt, err := db.DB.Prepare(query)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+	// inject the data into the stmt
+	_, err = stmt.Exec(event.Name, event.Description, event.Location, event.DateTime, event.ID)
+
+	if err != nil {
+		return err
+	}
+	return nil
+}
