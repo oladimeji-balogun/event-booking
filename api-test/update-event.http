@@ -1,0 +1,8 @@
+PUT http://localhost:8080/events/2
+content-type: application/json
+
+{
+    "name": "beyond pointers: become a force in your career.", 
+    "location": "google meet.", 
+    "description": "a program to educate students on good ways to get jobs in the industry"
+}
