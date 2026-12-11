@@ -71,6 +71,7 @@ func updateEvent(context *gin.Context) {
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			context.JSON(http.StatusNotFound, gin.H{"message": "event not found!"})
+			return
 		}
 		context.JSON(http.StatusInternalServerError, gin.H{"message": "could not get the event from the database."})
 		return
@@ -90,5 +91,31 @@ func updateEvent(context *gin.Context) {
 	}
 
 	context.JSON(http.StatusOK, gin.H{"message": "event updated successfuly."})
+
+}
+
+func deleteEvent(context *gin.Context) {
+	id, err := strconv.ParseInt(context.Param("id"), 10, 64)
+	if err != nil {
+		context.JSON(http.StatusBadRequest, gin.H{"message": "unable to parse the id."})
+		return
+	}
+	event, err := models.GetEventById(id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			context.JSON(http.StatusNotFound, gin.H{"message": "event not found!"})
+			return
+		}
+		context.JSON(http.StatusInternalServerError, gin.H{"message": "could not get the event from the database."})
+		return
+	}
+
+	err = event.Delete()
+	if err != nil {
+		context.JSON(http.StatusInternalServerError, gin.H{"message": "deletion operation failed."})
+		return
+	}
+
+	context.JSON(http.StatusOK, gin.H{"message": "event deletion successful"})
 
 }
