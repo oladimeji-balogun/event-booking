@@ -31,6 +31,7 @@ func CreateTables() {
 			location TEXT NOT NULL,
 			datetime DATETIME NOT NULL,
 			user_id INTEGER
+			FOREIGN KEY(user_id) REFERENCES users(id)
 		)
 	`
 
@@ -38,5 +39,18 @@ func CreateTables() {
 
 	if err != nil {
 		panic("database creation failed.")
+	}
+
+	usersTableQuery := `
+		CREATE TABLE IF NOT EXISTS users (
+			id INTEGER NOT NULL AUTOINCREMENT,
+			email TEXT NOT NULL UNIQUE,
+			password TEXT NOT NULL
+		)
+	`
+
+	_, err = DB.Exec(usersTableQuery)
+	if err != nil {
+		panic("could not create the users table!")
 	}
 }
