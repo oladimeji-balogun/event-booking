@@ -68,23 +68,18 @@ func GetAllEvents() ([]Event, error) {
 }
 
 // function to get event by id
-func GetElementById(id int64) (*Event, error) {
+func GetEventById(id int64) (*Event, error) {
 	query := `
 		SELECT * FROM events
 		WHERE id = ?
 	`
 
-	row, err := db.DB.Query(query, id)
-	if err != nil {
-		return nil, err
-	}
-
-	defer row.Close()
+	row := db.DB.QueryRow(query, id)
 
 	var event Event
-	row.Scan(&event.ID, &event.Name, &event.Description, &event.Location, &event.DateTime, &event.UserID)
+	err := row.Scan(&event.ID, &event.Name, &event.Description, &event.Location, &event.DateTime, &event.UserID)
 
-	if err = row.Err(); err != nil {
+	if err != nil {
 		return nil, err
 	}
 
