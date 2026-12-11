@@ -30,7 +30,7 @@ func CreateTables() {
 			description TEXT NOT NULL,
 			location TEXT NOT NULL,
 			datetime DATETIME NOT NULL,
-			user_id INTEGER
+			user_id INTEGER,
 			FOREIGN KEY(user_id) REFERENCES users(id)
 		)
 	`
@@ -38,12 +38,12 @@ func CreateTables() {
 	_, err := DB.Exec(eventTableQuery)
 
 	if err != nil {
-		panic("database creation failed.")
+		panic("could not create the users table.")
 	}
 
 	usersTableQuery := `
 		CREATE TABLE IF NOT EXISTS users (
-			id INTEGER NOT NULL AUTOINCREMENT,
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
 			email TEXT NOT NULL UNIQUE,
 			password TEXT NOT NULL
 		)
