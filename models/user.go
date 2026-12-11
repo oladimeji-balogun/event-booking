@@ -1,6 +1,9 @@
 package models
 
-import "github.com/oladimeji-balogun/event-booking/db"
+import (
+	"github.com/oladimeji-balogun/event-booking/db"
+	"github.com/oladimeji-balogun/event-booking/utils"
+)
 
 type User struct {
 	ID       int
@@ -20,7 +23,12 @@ func (user *User) Save() error {
 		return err
 	}
 	defer stmt.Close()
-	_, err = stmt.Exec(user.Email, user.Password)
+
+	hashedPassword, err := utils.HashPassword(user.Password)
+	if err != nil {
+		return err
+	}
+	_, err = stmt.Exec(user.Email, hashedPassword)
 	if err != nil {
 		return err
 	}
