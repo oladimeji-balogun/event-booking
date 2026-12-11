@@ -25,17 +25,23 @@ func Greet(c *gin.Context) {
 }
 
 func getEvents(context *gin.Context) {
-	var events = models.GetAllEvents()
-	context.JSON(200, events)
+	events, err := models.GetAllEvents()
+	if err != nil {
+		context.JSON(http.StatusInternalServerError, gin.H{"message": "could not fetch events!"})
+	}
+	context.JSON(200, gin.H{"events": events})
 }
 
 func createEvent(context *gin.Context) {
 	var event models.Event
 	context.ShouldBindJSON(&event)
-	event.ID = 1
+
 	event.UserID = 1
 
-	event.Save()
+	err := event.Save()
+	if err != nil {
+		context.JSON(http.StatusInternalServerError, gin.H{"message": "event creation failed!"})
+	}
 	context.JSON(
 		http.StatusCreated,
 		gin.H{

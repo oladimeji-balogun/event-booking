@@ -15,12 +15,10 @@ type Event struct {
 	UserID      int       `json:"user_id"`
 }
 
-var events = []Event{}
-
-func (e Event) Save() error {
+func (e *Event) Save() error {
 	// events = append(events, e)
 	query := `
-		INSERT INTO TABLE events(id, name, description, location, datetime, user_id)
+		INSERT INTO events(name, description, location, datetime, user_id)
 		VALUES (?, ?, ?, ?, ?)
 	`
 
@@ -30,7 +28,7 @@ func (e Event) Save() error {
 	}
 
 	defer stmt.Close()
-	result, err := stmt.Exec(e.ID, e.Name, e.Description, e.Location, e.DateTime, e.UserID)
+	result, err := stmt.Exec(e.Name, e.Description, e.Location, e.DateTime, e.UserID)
 
 	if err != nil {
 		return err
@@ -40,6 +38,31 @@ func (e Event) Save() error {
 	return err
 }
 
-func GetAllEvents() []Event {
-	return events
+func GetAllEvents() ([]Event, error) {
+	query := `
+		SELECT * FROM events
+	`
+	rows, err := db.DB.Query(query)
+	if err != nil {
+		return nil, err
+	}
+
+	defer rows.Close()
+
+	var events []Event
+	for rows.Next() {
+		var e Event
+		err := rows.Scan(&e.ID, &e.Name, &e.Description, &e.Location, &e.DateTime, &e.UserID)
+		if err != nil {
+			return nil, err
+		}
+		events = append(events, e)
+
+	}
+
+	if rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return events, nil
 }
