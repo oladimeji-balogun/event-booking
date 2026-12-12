@@ -10,7 +10,7 @@ type Registration struct {
 
 func (r *Registration) Save() error {
 	query := `
-		INSERT INTO registrations
+		INSERT INTO registrations(event_id, user_id)
 		VALUES (?, ?)
 	`
 	// prepare stmt
@@ -44,5 +44,23 @@ func (r *Registration) Delete() error {
 		return err
 	}
 	return nil
+
+}
+
+func GetRegistrationById(id int64) (*Registration, error) {
+	query := `
+		SELECT * FROM registrations
+		WHERE id = ?
+	`
+
+	row := db.DB.QueryRow(query, id)
+
+	var registration Registration
+	err := row.Scan(&registration.ID, &registration.EventID, &registration.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &registration, nil
 
 }
