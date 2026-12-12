@@ -64,18 +64,24 @@ func getEventById(context *gin.Context) {
 
 // function to update event
 func updateEvent(context *gin.Context) {
+	userId := context.GetInt64("userId")
 	id, err := strconv.ParseInt(context.Param("id"), 10, 64)
 	if err != nil {
 		context.JSON(http.StatusBadRequest, gin.H{"message": "unable to parse the id."})
 		return
 	}
-	_, err = models.GetEventById(id)
+	event, err := models.GetEventById(id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			context.JSON(http.StatusNotFound, gin.H{"message": "event not found!"})
 			return
 		}
 		context.JSON(http.StatusInternalServerError, gin.H{"message": "could not get the event from the database."})
+		return
+	}
+	// check whther the authenticated user is authorised to update the event
+	if event.UserID != userId {
+		context.JSON(http.StatusUnauthorized, gin.H{"message": "you're not authorised to update this event."})
 		return
 	}
 
@@ -97,6 +103,7 @@ func updateEvent(context *gin.Context) {
 }
 
 func deleteEvent(context *gin.Context) {
+	userId := context.GetInt64("userId")
 	id, err := strconv.ParseInt(context.Param("id"), 10, 64)
 	if err != nil {
 		context.JSON(http.StatusBadRequest, gin.H{"message": "unable to parse the id."})
@@ -111,6 +118,11 @@ func deleteEvent(context *gin.Context) {
 		context.JSON(http.StatusInternalServerError, gin.H{"message": "could not get the event from the database."})
 		return
 	}
+	// check whther the authenticated user is authorised to update the event
+	if event.UserID != userId {
+		context.JSON(http.StatusUnauthorized, gin.H{"message": "you're not authorised to delete this event."})
+		return
+	}
 
 	err = event.Delete()
 	if err != nil {
@@ -118,6 +130,6 @@ func deleteEvent(context *gin.Context) {
 		return
 	}
 
-	context.JSON(http.StatusOK, gin.H{"message": "event deletion successful"})
+	context.JSON(http.StatusOK, gin.H{"message": "event deleted successfully"})
 
 }
