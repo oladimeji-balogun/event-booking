@@ -12,7 +12,7 @@ type Event struct {
 	Location    string    `json:"location" binding:"required"`
 	Description string    `json:"description" binding:"required"`
 	DateTime    time.Time `json:"datetime"`
-	UserID      int       `json:"user_id"`
+	UserID      int64     `json:"user_id"`
 }
 
 func (e *Event) Save() error {
