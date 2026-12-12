@@ -1,6 +1,9 @@
 package models
 
 import (
+	"database/sql"
+	"errors"
+
 	"github.com/oladimeji-balogun/event-booking/db"
 	"github.com/oladimeji-balogun/event-booking/utils"
 )
@@ -31,6 +34,31 @@ func (user *User) Save() error {
 	_, err = stmt.Exec(user.Email, hashedPassword)
 	if err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func (user *User) ValidateCredentials() error {
+	query := "SELECT password FROM users WHERE email = ?"
+	// query the database
+	row := db.DB.QueryRow(query, user.Email)
+
+	var savedPassword string
+	err := row.Scan(&savedPassword)
+
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return errors.New("invalid credentials")
+		}
+		return err
+
+	}
+
+	// now check whether password match with the provided one
+	passwordMatch := utils.CheckPasswordMatch(user.Password, savedPassword)
+	if !passwordMatch {
+		return errors.New("invalid credentials")
 	}
 
 	return nil
