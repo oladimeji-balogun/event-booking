@@ -8,7 +8,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/oladimeji-balogun/event-booking/models"
-	"github.com/oladimeji-balogun/event-booking/utils"
 )
 
 func getEvents(context *gin.Context) {
@@ -21,23 +20,13 @@ func getEvents(context *gin.Context) {
 
 func createEvent(context *gin.Context) {
 	// protecting the create event route
-	token := context.GetHeader("Authorization")
-	if token == "" {
-		context.JSON(http.StatusUnauthorized, gin.H{"message": "unathorized"})
-		return
-	}
-
-	userId, err := utils.VerifyToken(token)
-	if err != nil {
-		context.JSON(http.StatusUnauthorized, gin.H{"message": "unathorized."})
-		return
-	}
+	userId := context.GetInt64("userId")
 	var event models.Event
 	context.ShouldBindJSON(&event)
 
 	event.UserID = userId
 
-	err = event.Save()
+	err := event.Save()
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"message": "event creation failed!"})
 	}
