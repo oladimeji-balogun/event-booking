@@ -1,5 +1,6 @@
 POST http://localhost:8080/login
 content-type: application/json
+Authorization: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6Im9sYWRpbWVqaWJlZS5tZUBnbWFpbC5jb20iLCJleHAiOjE3OTcxMDUyNTIsInVzZXJJZCI6MX0.sbBACHs4pLhPc2HQJxsZwCXJ_y1XbYEzpL_kIDwQ1Qo
 
 {
     "email": "oladimejibee.me@gmail.com", 
