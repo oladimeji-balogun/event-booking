@@ -1,11 +1,12 @@
 package utils
 
 import (
-	"os"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 )
+
+var secretKey = []byte("is-this-even-a-secret?")
 
 func GenerateToken(email string, userId int64) (string, error) {
 	token := jwt.NewWithClaims(
@@ -16,5 +17,5 @@ func GenerateToken(email string, userId int64) (string, error) {
 			"exp":   time.Now().Add(time.Hour * 3).Unix(),
 		},
 	)
-	return token.SignedString(os.Getenv("JWT_TOKEN_SECRET"))
+	return token.SignedString(secretKey)
 }

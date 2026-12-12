@@ -5,6 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/oladimeji-balogun/event-booking/models"
+	"github.com/oladimeji-balogun/event-booking/utils"
 )
 
 func signup(context *gin.Context) {
@@ -39,5 +40,11 @@ func login(context *gin.Context) {
 		return
 	}
 
-	context.JSON(http.StatusOK, gin.H{"message": "login successful"})
+	token, err := utils.GenerateToken(user.Email, int64(user.ID))
+	if err != nil {
+		context.JSON(http.StatusInternalServerError, gin.H{"message": "could not login user."})
+		return
+	}
+
+	context.JSON(http.StatusOK, gin.H{"message": "login successful", "token": token})
 }

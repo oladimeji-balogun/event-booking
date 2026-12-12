@@ -40,12 +40,12 @@ func (user *User) Save() error {
 }
 
 func (user *User) ValidateCredentials() error {
-	query := "SELECT password FROM users WHERE email = ?"
+	query := "SELECT id, password FROM users WHERE email = ?"
 	// query the database
 	row := db.DB.QueryRow(query, user.Email)
 
 	var savedPassword string
-	err := row.Scan(&savedPassword)
+	err := row.Scan(&user.ID, &savedPassword)
 
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
