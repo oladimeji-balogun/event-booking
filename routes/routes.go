@@ -12,10 +12,10 @@ func RegisterRoutes(server *gin.Engine) {
 	authenticate := server.Group("/")
 	authenticate.Use(middlewares.Authenticate)
 	authenticate.POST("/events", createEvent)
-	authenticate.GET("/events/:id", getEventById)
 	authenticate.PUT("/events/:id", updateEvent)
 	authenticate.DELETE("/events/:id", deleteEvent)
 
+	server.GET("/events/:id", getEventById)
 	server.POST("/signup", signup)
 	server.POST("/login", login)
 	server.GET("/greet", Greet)
